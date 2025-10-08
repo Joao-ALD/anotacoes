@@ -1,0 +1,1 @@
+{"name":"anotacoes","version":"1.0.0","scripts":{"start":"npx eleventy --serve","build":"npx eleventy","test-search":"node tests/validate-search.js"},"devDependencies":{"@11ty/eleventy":"^2.0.0"},"dependencies":{"fuse.js":"^7.1.0"}}
