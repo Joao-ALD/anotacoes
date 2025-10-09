@@ -1,9 +1,17 @@
+// Eleventy config file
+// This file registers passthrough copies and two collections used by the site:
+// - tagList: a deduplicated list of tags found across content
+// - searchIndex: a simple, static search index produced at build time
+
 const fs = require('fs');
 
 module.exports = function (eleventyConfig) {
+    // Copy static assets to the output without processing
     eleventyConfig.addPassthroughCopy("src/uploads");
     eleventyConfig.addPassthroughCopy("src/admin");
 
+    // Collection: tagList
+    // Returns a deduplicated array of all tags used in the collection
     eleventyConfig.addCollection("tagList", collection => {
         const tags = new Set();
         collection.getAll().forEach(item => {
@@ -12,44 +20,47 @@ module.exports = function (eleventyConfig) {
         return [...tags];
     });
 
-    // Build a simple search index by reading the source file and stripping front matter.
+    // Collection: searchIndex
+    // Build a small search index by reading each source Markdown file, stripping
+    // front matter, cleaning Markdown/HTML, preserving code fences, and producing
+    // an object with: title, tags, content, searchContent (clean lowercase) and snippet.
     eleventyConfig.addCollection("searchIndex", collection => {
+        // Remove YAML front matter from a raw file string
         function stripFrontMatter(content) {
             if (!content) return "";
             return content.replace(/^---[\s\S]*?---\s*/, '');
         }
 
+        // Very small sanitizer: preserve code block text, strip markdown and html
         function stripMarkdownAndHtml(text) {
             if (!text) return '';
             let t = text;
-            // Extract code fence contents (keep the code text)
+            // Keep code fence contents (```lang\n...```) by replacing with the inner text
             t = t.replace(/```[a-zA-Z0-9\-]*\n([\s\S]*?)```/g, function(_, code) { return ' ' + code + ' '; });
-            // Remove inline code markers `code`
+            // Inline code: `code` -> code
             t = t.replace(/`([^`]*)`/g, '$1');
             // Remove HTML tags but keep inner text
             t = t.replace(/<[^>]*>/g, ' ');
-            // Remove Markdown images/links but keep alt text
+            // Images and links: keep alt/text
             t = t.replace(/!\[([^\]]*)\]\([^\)]*\)/g, '$1');
             t = t.replace(/\[([^\]]*)\]\([^\)]*\)/g, '$1');
-            // Remove headings and common punctuation markers
+            // Remove common markdown markers and collapse whitespace
             t = t.replace(/[\*#>_~\-=]{1,}/g, ' ');
-            // Collapse whitespace
             t = t.replace(/\s+/g, ' ').trim();
             return t;
         }
 
+        // Make a short snippet that prefers whole sentences and truncates gracefully
         function makeSnippet(text, maxLength = 160) {
             const clean = stripMarkdownAndHtml(text);
             if (!clean) return '';
             if (clean.length <= maxLength) return clean;
-            // Try to preserve full sentences: split into sentences and accumulate
             const sentences = clean.match(/[^.!?]+[.!?]?/g) || [clean];
             let snippet = '';
             for (let s of sentences) {
                 if ((snippet + ' ' + s).trim().length <= maxLength) {
                     snippet = (snippet + ' ' + s).trim();
                 } else {
-                    // If we have no snippet yet (first sentence longer than max), truncate gracefully at word boundary
                     if (!snippet) {
                         const truncated = s.slice(0, maxLength);
                         const lastSpace = truncated.lastIndexOf(' ');
@@ -82,6 +93,7 @@ module.exports = function (eleventyConfig) {
         });
     });
 
+    // Return directory configuration (input/output)
     return {
         dir: {
             input: "src",

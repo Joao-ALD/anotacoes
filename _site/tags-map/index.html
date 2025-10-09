@@ -68,6 +68,12 @@
       
         
       
+        
+      
+        
+          <li><a href="/posts/documentacao-do-projeto/">Documentação do Projeto</a></li>
+        
+      
     </ul>
   </li>
 
@@ -89,6 +95,10 @@
       
         
           <li><a href="/posts/aula02/">Aula 02 - Como este site foi criado</a></li>
+        
+      
+        
+      
         
       
         
@@ -118,6 +128,10 @@
       
         
       
+        
+      
+        
+      
     </ul>
   </li>
 
@@ -133,6 +147,10 @@
       
         
           <li><a href="/posts/aula01/">Aula 01</a></li>
+        
+      
+        
+      
         
       
         
@@ -168,6 +186,10 @@
       
         
       
+        
+      
+        
+      
     </ul>
   </li>
 
@@ -193,6 +215,39 @@
       
         
       
+        
+      
+        
+      
+    </ul>
+  </li>
+
+  <li>
+    <strong>documentação</strong>
+    <ul>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          <li><a href="/posts/documentacao-do-projeto/">Documentação do Projeto</a></li>
+        
+      
     </ul>
   </li>
 
@@ -201,7 +256,7 @@
   </main>
 
   <footer class="bg-light py-3 mt-4">
-    <div class="container">João Victor ALD © 2025</div>
+    <div class="container">João Victor Araújo Lourenço Domingues © 2025</div>
   </footer>
 
   <!-- Theme offcanvas -->
@@ -256,20 +311,33 @@
       const deletePreset = document.getElementById('deletePreset');
       const resetTheme = document.getElementById('resetTheme');
 
-      function loadPresets(){
+      const defaultPresets = {
+        "Marrom Pastel": { bg: '245,238,230,1', text: '70,50,40,0.95', primary: '150,111,51,1' }
+      };
+
+      // return only user-stored presets (not including defaults)
+      function loadUserPresets(){
         const raw = localStorage.getItem('themePresets');
         try{ return raw ? JSON.parse(raw) : {}; }catch(e){ return {}; }
       }
 
-      function savePresets(obj){ localStorage.setItem('themePresets', JSON.stringify(obj)); }
+      function saveUserPresets(obj){ localStorage.setItem('themePresets', JSON.stringify(obj)); }
+
+      function getMergedPresets(){
+        const user = loadUserPresets();
+        return Object.assign({}, defaultPresets, user || {});
+      }
 
       function refreshPresetList(){
-        const presets = loadPresets();
+        const merged = getMergedPresets();
+
         presetSelect.innerHTML = '';
         const empty = document.createElement('option'); empty.value=''; empty.textContent='— selecione —'; presetSelect.appendChild(empty);
-        Object.keys(presets).forEach(k=>{
+        Object.keys(merged).forEach(k=>{
           const opt = document.createElement('option'); opt.value = k; opt.textContent = k; presetSelect.appendChild(opt);
         });
+        // ensure no stale selection
+        presetSelect.value = '';
       }
 
       function applyFromInputs(){
@@ -283,24 +351,32 @@
       savePreset.addEventListener('click', ()=>{
         const name = prompt('Nome do preset:');
         if(!name) return;
-        const presets = loadPresets();
+        const presets = loadUserPresets();
         presets[name] = { bg: bgInput.value.trim(), text: textInput.value.trim(), primary: primaryInput.value.trim() };
-        savePresets(presets); refreshPresetList();
+        saveUserPresets(presets); refreshPresetList();
       });
 
       applyPreset.addEventListener('click', ()=>{
-        const name = presetSelect.value; if(!name) return alert('Escolha um preset');
-        const presets = loadPresets(); const p = presets[name];
+        let name = (presetSelect.value || '').trim(); if(!name) return alert('Escolha um preset');
+        const merged = getMergedPresets(); let p = merged[name];
+        // try case-insensitive match if exact key not found
+        if(!p){
+          const found = Object.keys(merged).find(k=>k.toLowerCase() === name.toLowerCase());
+          if(found) p = merged[found];
+        }
         if(!p) return alert('Preset não encontrado');
         if(p.bg) root.style.setProperty('--site-bg','rgba('+p.bg+')');
         if(p.text) root.style.setProperty('--site-text','rgba('+p.text+')');
         if(p.primary) root.style.setProperty('--site-primary','rgba('+p.primary+')');
-        bgInput.value = p.bg; textInput.value = p.text; primaryInput.value = p.primary;
+        bgInput.value = p.bg || ''; textInput.value = p.text || ''; primaryInput.value = p.primary || '';
       });
 
       deletePreset.addEventListener('click', ()=>{
         const name = presetSelect.value; if(!name) return alert('Escolha um preset');
-        const presets = loadPresets(); if(presets[name]){ delete presets[name]; savePresets(presets); refreshPresetList(); }
+        const user = loadUserPresets();
+        if(user[name]){ delete user[name]; saveUserPresets(user); refreshPresetList(); return; }
+        // If it's not in user presets, it's a default and cannot be deleted
+        if(defaultPresets[name]){ return alert('Não é possível excluir um preset padrão. Você pode sobrescrevê-lo salvando um preset com o mesmo nome.'); }
       });
 
       resetTheme.addEventListener('click', ()=>{
