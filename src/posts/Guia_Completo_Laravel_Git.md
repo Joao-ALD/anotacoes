@@ -4,19 +4,15 @@ layout: layout.njk
 tags: [php, laravel, git, github]
 ---
 
-# Guia Completo Laravel e Git para Iniciantes
+# Guia Completo Laravel e Git
 
-## Laravel - Guia Unificado
-
-Com certeza\! Unifiquei os dois documentos, organizando as informações de forma lógica e didática. O resultado é um guia completo que vai desde a criação do projeto até o fluxo de trabalho em equipe com Git, mantendo os termos técnicos e as boas práticas.
-
-Aqui está a versão unificada do guia:
+No arquivo, você encontrará tags como {% raw %} e {% endraw %} elas servem para que o eleventy não interprete o código entre as tags (importante principlamente ao copiar tags do laravel pois { {...} }[sem os espaços] também é utilizado em liquid, que o eleventy tenta interpretar)
 
 -----
 
 # Guia de Boas Práticas e Lembretes para Projetos Laravel
 
-> ⚠️ **Lembrete para a equipe:** Mantenha este guia sempre atualizado. Ele é a nossa referência para garantir a consistência e a qualidade em todos os projetos.
+> ⚠️ **Lembrete:** Mantenha este guia sempre atualizado. Ele é a nossa referência para garantir a consistência e a qualidade em todos os projetos.
 
 ## 📦 Parte 1: Início e Configuração do Projeto
 
