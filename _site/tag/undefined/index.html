@@ -7,115 +7,112 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-..." crossorigin="anonymous">
   <style>
     :root {
-      --site-bg: rgba(255,255,255,1);
-      --site-text: rgba(0,0,0,0.9);
-      --site-primary: rgba(13,110,253,1);
-    }
-    body { background-color: var(--site-bg); color: var(--site-text); }
-    a { color: var(--site-primary); }
-    .btn-primary { background-color: var(--site-primary); border-color: var(--site-primary); }
-  </style>
-</head>
-<body>
-  <nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <div class="container">
-      <a class="navbar-brand" href="/">Anotações</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsMain" aria-controls="navbarsMain" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarsMain">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item"><a class="nav-link" href="/">Início</a></li>
-          <li class="nav-item"><a class="nav-link" href="/tags/">Tags</a></li>
-          <li class="nav-item"><a class="nav-link" href="/tags-map/">Tags Map</a></li>
-          <li class="nav-item"><a class="nav-link" href="/admin/">Adicionar</a></li>
-          <li class="nav-item">
-            <button class="btn btn-outline-secondary ms-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#themePanel" aria-controls="themePanel">
-              Tema
-            </button>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
+      <script>
+        // Theme presets and UI helpers
+        // defaultPresets: application-supplied presets that cannot be removed by users.
+        // They are merged with user-saved presets (from localStorage) for the dropdown.
+        const defaultPresets = {
+          "Marrom Pastel": { bg: 'rgb(239 231 227 / 1)', text: 'rgb(39 25 18 / 1)', primary: 'rgb(169 109 92 / 1)' }
+        };
 
-  <main class="container my-4">
-    
-<h1>Anotações com a tag: </h1>
-<ul>
-  
-    
-  
-    
-  
-    
-  
-    
-  
-    
-  
-    
-  
-    
-  
-    
-  
-    
-  
-</ul>
-  </main>
+        // Load user presets from localStorage. Stored format: [{ name, bg, text, primary }, ...]
+        function loadUserPresets() {
+          try { return JSON.parse(localStorage.getItem('userPresets') || '[]') } catch(e){ return [] }
+        }
 
-  <footer class="bg-light py-3 mt-4">
-    <div class="container">João Victor Araújo Lourenço Domingues © 2025</div>
-  </footer>
+        // Persist user presets to localStorage.
+        function saveUserPresets(p){ localStorage.setItem('userPresets', JSON.stringify(p || [])) }
 
-  <!-- Theme offcanvas -->
-  <div class="offcanvas offcanvas-end" tabindex="-1" id="themePanel" aria-labelledby="themePanelLabel">
-    <div class="offcanvas-header">
-      <h5 id="themePanelLabel">Personalizar tema</h5>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body">
-      <p>Escolha cores em RGBA. Você pode salvar presets locais.</p>
+        // Merge default and user presets into a single object keyed by preset name.
+        // User presets can shadow defaults but defaults remain present in the list.
+        function getMergedPresets(){
+          const user = loadUserPresets() || [];
+          // Convert user array into object entries then merge after defaults.
+          const userObjs = user.map(u => ({ [u.name]: { bg: u.bg, text: u.text, primary: u.primary } }));
+          return Object.assign({}, defaultPresets, ...userObjs);
+        }
 
-      <div class="mb-3">
-        <label class="form-label">Fundo (rgba)</label>
-        <input id="bgInput" class="form-control" placeholder="e.g. 255,255,255,1" />
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Texto (rgba)</label>
-        <input id="textInput" class="form-control" placeholder="e.g. 0,0,0,0.9" />
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Primária (rgba)</label>
-        <input id="primaryInput" class="form-control" placeholder="e.g. 13,110,253,1" />
-      </div>
+        // Rebuild the preset <select> with merged presets. Keeps defaults first.
+        function refreshPresetList(){
+          const select = document.getElementById('presetSelect');
+          if(!select) return;
+          const merged = getMergedPresets();
+          select.innerHTML = Object.keys(merged).map(k => `<option>${k}</option>`).join('');
+        }
 
-      <div class="mb-3">
-        <label class="form-label">Presets</label>
-        <select id="presetSelect" class="form-select mb-2"></select>
-        <div class="d-flex gap-2">
-          <button id="savePreset" class="btn btn-sm btn-outline-primary">Salvar preset</button>
-          <button id="applyPreset" class="btn btn-sm btn-primary">Aplicar</button>
-          <button id="deletePreset" class="btn btn-sm btn-outline-danger">Excluir</button>
-        </div>
-      </div>
+        // Apply current input values to CSS variables so the page theme updates.
+        function applyFromInputs(){
+          const bg = document.getElementById('siteBg').value;
+          const text = document.getElementById('siteText').value;
+          const primary = document.getElementById('sitePrimary').value;
+          document.documentElement.style.setProperty('--site-bg', bg);
+          document.documentElement.style.setProperty('--site-text', text);
+          document.documentElement.style.setProperty('--site-primary', primary);
+        }
 
-      <div class="mt-3">
-        <button id="resetTheme" class="btn btn-secondary">Restaurar padrão</button>
-      </div>
-    </div>
-  </div>
+        // Wire up the UI once the DOM is ready
+        document.addEventListener('DOMContentLoaded', ()=>{
+          refreshPresetList();
+          const applyBtn = document.getElementById('applyPreset');
+          const saveBtn = document.getElementById('savePreset');
+          const deleteBtn = document.getElementById('deletePreset');
+          const resetBtn = document.getElementById('resetPreset');
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-..." crossorigin="anonymous"></script>
-  <script>
-    // Theme panel JS: save presets in localStorage and apply CSS variables
-    (function(){
-      const root = document.documentElement;
-      const bgInput = document.getElementById('bgInput');
-      const textInput = document.getElementById('textInput');
-      const primaryInput = document.getElementById('primaryInput');
-      const presetSelect = document.getElementById('presetSelect');
+          // Apply selected preset values into the inputs and update the page theme.
+          if(applyBtn) applyBtn.addEventListener('click', ()=>{
+            const sel = document.getElementById('presetSelect');
+            const name = sel && sel.value;
+            const merged = getMergedPresets();
+            // Case-insensitive lookup: try exact first, then fallback to insensitive match.
+            let p = merged[name];
+            if(!p){
+              const key = Object.keys(merged).find(k => k.toLowerCase() === (name || '').toLowerCase());
+              if(key) p = merged[key];
+            }
+            if(!name || !p){ alert('Preset not found'); return }
+            document.getElementById('siteBg').value = p.bg;
+            document.getElementById('siteText').value = p.text;
+            document.getElementById('sitePrimary').value = p.primary;
+            applyFromInputs();
+          });
+
+          // Save a new user preset (prompt for a name). Prevent empty names.
+          if(saveBtn) saveBtn.addEventListener('click', ()=>{
+            const name = prompt('Nome do preset:');
+            if(!name) return;
+            const user = loadUserPresets();
+            user.push({ name, bg: document.getElementById('siteBg').value, text: document.getElementById('siteText').value, primary: document.getElementById('sitePrimary').value });
+            saveUserPresets(user);
+            refreshPresetList();
+          });
+
+          // Delete a preset from user presets only. Default presets remain protected.
+          if(deleteBtn) deleteBtn.addEventListener('click', ()=>{
+            const sel = document.getElementById('presetSelect');
+            const name = sel && sel.value;
+            if(!name) return;
+            let user = loadUserPresets();
+            user = user.filter(u => u.name !== name);
+            saveUserPresets(user);
+            refreshPresetList();
+          });
+
+          // Reset removes all user presets and leaves defaults intact.
+          if(resetBtn) resetBtn.addEventListener('click', ()=>{
+            localStorage.removeItem('userPresets');
+            refreshPresetList();
+          });
+
+          // Initialize inputs from CSS variables so the UI reflects current theme.
+          const styles = getComputedStyle(document.documentElement);
+          const initBg = styles.getPropertyValue('--site-bg') || 'rgb(255 255 255 / 1)';
+          const initText = styles.getPropertyValue('--site-text') || 'rgb(0 0 0 / 1)';
+          const initPrimary = styles.getPropertyValue('--site-primary') || 'rgb(0 123 255 / 1)';
+          document.getElementById('siteBg').value = initBg.trim();
+          document.getElementById('siteText').value = initText.trim();
+          document.getElementById('sitePrimary').value = initPrimary.trim();
+        });
+      </script>
       const savePreset = document.getElementById('savePreset');
       const applyPreset = document.getElementById('applyPreset');
       const deletePreset = document.getElementById('deletePreset');

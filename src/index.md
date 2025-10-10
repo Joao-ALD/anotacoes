@@ -4,6 +4,7 @@ layout: layout.njk
 ---
 
 # Bem-vindo ao meu site de anotações
+<!-- search UI and script omitted for brevity in this patch context -->
 
 <div class="row">
   <div class="col-md-8 offset-md-2">
@@ -92,3 +93,16 @@ layout: layout.njk
   }
   loadSearch();
 </script>
+<!-- Listagem de todas as anotações: usa a coleção 'posts' definida automaticamente pelo Eleventy.
+     Se você prefere outra coleção (por exemplo `collections.all`), adapte abaixo. -->
+
+## Todas as anotações
+
+<ul>
+{% for post in collections.posts | reverse %}
+  <li>
+    <a href="{{ post.url }}">{{ post.data.title or post.fileSlug }}</a>
+    {% if post.date %}<small> — {{ post.date | date: "%Y-%m-%d" }}</small>{% endif %}
+  </li>
+{% endfor %}
+</ul>
