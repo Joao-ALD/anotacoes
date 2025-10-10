@@ -52,10 +52,3 @@ tags: [tag1, tag2]
 - O painel de tema implementa presets padrão mesclados com presets do usuário. Presets padrão não podem ser removidos via UI; o usuário pode sobrescrever salvando um preset com o mesmo nome.
 - A ação de salvar presets persiste apenas em `localStorage` por design (não há backend para presets no projeto atual).
 
----
-
-Se quiser, eu já posso:
-
-- adicionar a anotação gerada no index de tags automaticamente;
-- criar um template de checklist para novas anotações;
-- gerar uma versão PDF/HTML imprimível desta documentação.
