@@ -1,10 +1,6 @@
 ---
----
----
 title: Documentação (redirect)
-layout: layout.njk
 ---
-
 <meta http-equiv="refresh" content="0; URL=/posts/documentacao-do-projeto/" />
 
 Se o redirecionamento não funcionar, acesse: <a href="/posts/documentacao-do-projeto/">Documentação do Projeto</a>.
