@@ -4,211 +4,191 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Documentação do Projeto</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-..." crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
   <style>
     :root {
-      <script>
-        // Theme presets and UI helpers
-        // defaultPresets: application-supplied presets that cannot be removed by users.
-        // They are merged with user-saved presets (from localStorage) for the dropdown.
-        const defaultPresets = {
-          "Marrom Pastel": { bg: 'rgb(239 231 227 / 1)', text: 'rgb(39 25 18 / 1)', primary: 'rgb(169 109 92 / 1)' }
-        };
+      --site-bg: rgb(255 255 255 / 1);
+      --site-text: rgb(0 0 0 / 1);
+      --site-primary: rgb(0 123 255 / 1);
+    }
+    body {
+      background-color: var(--site-bg);
+      color: var(--site-text);
+    }
+    a {
+      color: var(--site-primary);
+    }
+    .form-control {
+      background-color: var(--site-bg);
+      color: var(--site-text);
+      border-color: var(--site-primary);
+    }
+    .list-group-item {
+      background-color: var(--site-bg);
+      border-color: var(--site-primary);
+    }
+    mark {
+      background-color: var(--site-primary);
+      color: var(--site-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="d-flex justify-content-between align-items-center my-4">
+      <h1><a href="/" class="text-decoration-none">Documentação do Projeto</a></h1>
+      <div class="theme-controls">
+        <select id="presetSelect" class="form-select form-select-sm"></select>
+        <button id="applyPreset" class="btn btn-sm btn-secondary">Aplicar</button>
+        <button id="savePreset" class="btn btn-sm btn-primary">Salvar</button>
+        <button id="deletePreset" class="btn btn-sm btn-danger">Excluir</button>
+        <button id="resetPreset" class="btn btn-sm btn-warning">Resetar</button>
+        <input type="text" id="siteBg" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+        <input type="text" id="siteText" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+        <input type="text" id="sitePrimary" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+      </div>
+    </header>
+    <main>
+      <h1>Documentação do projeto e arquitetura</h1>
+<p>Este documento descreve como o site foi montado, onde cada arquivo vive e como o mecanismo de busca funciona. Serve tanto como documentação para desenvolvedores quanto como referência para manutenção.</p>
+<h2>Estrutura principal</h2>
+<ul>
+<li><code>src/</code> — pasta de entrada com conteúdo e templates.</li>
+<li><code>src/posts/</code> — suas anotações em Markdown (cada arquivo vira uma página).</li>
+<li><code>src/_includes/</code> — partials e layouts (por exemplo <code>layout.njk</code>).</li>
+<li><code>.eleventy.js</code> — arquivo de configuração do Eleventy (coleções, passthroughs, index de busca).</li>
+<li><code>_site/</code> — saída gerada pelo Eleventy (não editar diretamente).</li>
+</ul>
+<h2>Layout</h2>
+<p>O layout principal está em <code>src/_includes/layout.njk</code>.</p>
+<ul>
+<li>Contém o HTML base, inclusão do Bootstrap, variáveis CSS (<code>--site-bg</code>, <code>--site-text</code>, <code>--site-primary</code>) e o painel de tema (offcanvas) que permite ajustar cores em RGBA e salvar presets localmente.</li>
+<li>O painel de tema agora inclui um preset padrão chamado <strong>Marrom Pastel</strong>. Presets do usuário são armazenados em <code>localStorage</code> sob a chave <code>themePresets</code>.</li>
+</ul>
+<h2>Busca (search.json)</h2>
+<ul>
+<li>O arquivo <code>/search.json</code> é gerado por <code>src/search.json.11ty.js</code> a partir da coleção <code>searchIndex</code> configurada em <code>.eleventy.js</code>.</li>
+<li>A coleção inclui campos: <code>title</code>, <code>tags</code>, <code>url</code>, <code>snippet</code> e <code>searchContent</code> (texto limpo e em lowercase, preservando texto em blocos de código para indexação).</li>
+<li>O cliente usa Fuse.js para busca fuzzy. O código cliente foi ajustado para usar <code>searchContent</code> como uma das chaves.</li>
+</ul>
+<h2>Tags</h2>
+<ul>
+<li>Existe uma página <code>Tags Map</code> que lista tags e posts correspondentes (<code>src/tags-map.njk</code>).</li>
+<li>Se aparecer <code>tag/undefined</code>, verifique front matter nos posts — posts sem <code>tags:</code> podem gerar este caminho.</li>
+</ul>
+<h2>Como contribuir</h2>
+<ul>
+<li>Adicione novas anotações em <code>src/posts/</code> com front matter YAML:</li>
+</ul>
+<pre><code class="language-yaml">---
+title: Meu novo post
+layout: layout.njk
+tags: [tag1, tag2]
+---
+</code></pre>
+<ul>
+<li>Rode <code>npm run build</code> para compilar o site localmente e <code>npm run start</code> para rodar o servidor de desenvolvimento (com <code>npx eleventy --serve</code>).</li>
+</ul>
+<h2>Notas de implementação</h2>
+<ul>
+<li>O painel de tema implementa presets padrão mesclados com presets do usuário. Presets padrão não podem ser removidos via UI; o usuário pode sobrescrever salvando um preset com o mesmo nome.</li>
+<li>A ação de salvar presets persiste apenas em <code>localStorage</code> por design (não há backend para presets no projeto atual).</li>
+</ul>
 
-        // Load user presets from localStorage. Stored format: [{ name, bg, text, primary }, ...]
-        function loadUserPresets() {
-          try { return JSON.parse(localStorage.getItem('userPresets') || '[]') } catch(e){ return [] }
-        }
+    </main>
+    <footer class="mt-5 text-center text-muted">
+      <p>Feito com <a href="https://www.11ty.dev/">Eleventy</a></p>
+    </footer>
+  </div>
 
-        // Persist user presets to localStorage.
-        function saveUserPresets(p){ localStorage.setItem('userPresets', JSON.stringify(p || [])) }
-
-        // Merge default and user presets into a single object keyed by preset name.
-        // User presets can shadow defaults but defaults remain present in the list.
-        function getMergedPresets(){
-          const user = loadUserPresets() || [];
-          // Convert user array into object entries then merge after defaults.
-          const userObjs = user.map(u => ({ [u.name]: { bg: u.bg, text: u.text, primary: u.primary } }));
-          return Object.assign({}, defaultPresets, ...userObjs);
-        }
-
-        // Rebuild the preset <select> with merged presets. Keeps defaults first.
-        function refreshPresetList(){
-          const select = document.getElementById('presetSelect');
-          if(!select) return;
-          const merged = getMergedPresets();
-          select.innerHTML = Object.keys(merged).map(k => `<option>${k}</option>`).join('');
-        }
-
-        // Apply current input values to CSS variables so the page theme updates.
-        function applyFromInputs(){
-          const bg = document.getElementById('siteBg').value;
-          const text = document.getElementById('siteText').value;
-          const primary = document.getElementById('sitePrimary').value;
-          document.documentElement.style.setProperty('--site-bg', bg);
-          document.documentElement.style.setProperty('--site-text', text);
-          document.documentElement.style.setProperty('--site-primary', primary);
-        }
-
-        // Wire up the UI once the DOM is ready
-        document.addEventListener('DOMContentLoaded', ()=>{
-          refreshPresetList();
-          const applyBtn = document.getElementById('applyPreset');
-          const saveBtn = document.getElementById('savePreset');
-          const deleteBtn = document.getElementById('deletePreset');
-          const resetBtn = document.getElementById('resetPreset');
-
-          // Apply selected preset values into the inputs and update the page theme.
-          if(applyBtn) applyBtn.addEventListener('click', ()=>{
-            const sel = document.getElementById('presetSelect');
-            const name = sel && sel.value;
-            const merged = getMergedPresets();
-            // Case-insensitive lookup: try exact first, then fallback to insensitive match.
-            let p = merged[name];
-            if(!p){
-              const key = Object.keys(merged).find(k => k.toLowerCase() === (name || '').toLowerCase());
-              if(key) p = merged[key];
-            }
-            if(!name || !p){ alert('Preset not found'); return }
-            document.getElementById('siteBg').value = p.bg;
-            document.getElementById('siteText').value = p.text;
-            document.getElementById('sitePrimary').value = p.primary;
-            applyFromInputs();
-          });
-
-          // Save a new user preset (prompt for a name). Prevent empty names.
-          if(saveBtn) saveBtn.addEventListener('click', ()=>{
-            const name = prompt('Nome do preset:');
-            if(!name) return;
-            const user = loadUserPresets();
-            user.push({ name, bg: document.getElementById('siteBg').value, text: document.getElementById('siteText').value, primary: document.getElementById('sitePrimary').value });
-            saveUserPresets(user);
-            refreshPresetList();
-          });
-
-          // Delete a preset from user presets only. Default presets remain protected.
-          if(deleteBtn) deleteBtn.addEventListener('click', ()=>{
-            const sel = document.getElementById('presetSelect');
-            const name = sel && sel.value;
-            if(!name) return;
-            let user = loadUserPresets();
-            user = user.filter(u => u.name !== name);
-            saveUserPresets(user);
-            refreshPresetList();
-          });
-
-          // Reset removes all user presets and leaves defaults intact.
-          if(resetBtn) resetBtn.addEventListener('click', ()=>{
-            localStorage.removeItem('userPresets');
-            refreshPresetList();
-          });
-
-          // Initialize inputs from CSS variables so the UI reflects current theme.
-          const styles = getComputedStyle(document.documentElement);
-          const initBg = styles.getPropertyValue('--site-bg') || 'rgb(255 255 255 / 1)';
-          const initText = styles.getPropertyValue('--site-text') || 'rgb(0 0 0 / 1)';
-          const initPrimary = styles.getPropertyValue('--site-primary') || 'rgb(0 123 255 / 1)';
-          document.getElementById('siteBg').value = initBg.trim();
-          document.getElementById('siteText').value = initText.trim();
-          document.getElementById('sitePrimary').value = initPrimary.trim();
-        });
-      </script>
-      const savePreset = document.getElementById('savePreset');
-      const applyPreset = document.getElementById('applyPreset');
-      const deletePreset = document.getElementById('deletePreset');
-      const resetTheme = document.getElementById('resetTheme');
-
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
       const defaultPresets = {
-        "Marrom Pastel": { bg: '245,238,230,1', text: '70,50,40,0.95', primary: '150,111,51,1' }
+        "Marrom Pastel": { bg: 'rgb(239 231 227 / 1)', text: 'rgb(39 25 18 / 1)', primary: 'rgb(169 109 92 / 1)' }
       };
 
-      // return only user-stored presets (not including defaults)
-      function loadUserPresets(){
-        const raw = localStorage.getItem('themePresets');
-        try{ return raw ? JSON.parse(raw) : {}; }catch(e){ return {}; }
+      function loadUserPresets() {
+        try { return JSON.parse(localStorage.getItem('userPresets') || '[]') } catch(e){ return [] }
       }
 
-      function saveUserPresets(obj){ localStorage.setItem('themePresets', JSON.stringify(obj)); }
+      function saveUserPresets(p){ localStorage.setItem('userPresets', JSON.stringify(p || [])) }
 
       function getMergedPresets(){
-        const user = loadUserPresets();
-        return Object.assign({}, defaultPresets, user || {});
+        const user = loadUserPresets() || [];
+        const userObjs = user.map(u => ({ [u.name]: { bg: u.bg, text: u.text, primary: u.primary } }));
+        return Object.assign({}, defaultPresets, ...userObjs);
       }
 
       function refreshPresetList(){
+        const select = document.getElementById('presetSelect');
+        if(!select) return;
         const merged = getMergedPresets();
-
-        presetSelect.innerHTML = '';
-        const empty = document.createElement('option'); empty.value=''; empty.textContent='— selecione —'; presetSelect.appendChild(empty);
-        Object.keys(merged).forEach(k=>{
-          const opt = document.createElement('option'); opt.value = k; opt.textContent = k; presetSelect.appendChild(opt);
-        });
-        // ensure no stale selection
-        presetSelect.value = '';
+        select.innerHTML = Object.keys(merged).map(k => `<option>${k}</option>`).join('');
       }
 
       function applyFromInputs(){
-        const bg = bgInput.value.trim(); const text = textInput.value.trim(); const prim = primaryInput.value.trim();
-        if(bg) root.style.setProperty('--site-bg', 'rgba(' + bg + ')');
-        if(text) root.style.setProperty('--site-text', 'rgba(' + text + ')');
-        if(prim) root.style.setProperty('--site-primary', 'rgba(' + prim + ')');
+        const bg = document.getElementById('siteBg').value;
+        const text = document.getElementById('siteText').value;
+        const primary = document.getElementById('sitePrimary').value;
+        document.documentElement.style.setProperty('--site-bg', bg);
+        document.documentElement.style.setProperty('--site-text', text);
+        document.documentElement.style.setProperty('--site-primary', primary);
       }
 
-      // events
-      savePreset.addEventListener('click', ()=>{
+      refreshPresetList();
+      const applyBtn = document.getElementById('applyPreset');
+      const saveBtn = document.getElementById('savePreset');
+      const deleteBtn = document.getElementById('deletePreset');
+      const resetBtn = document.getElementById('resetPreset');
+
+      if(applyBtn) applyBtn.addEventListener('click', ()=>{
+        const sel = document.getElementById('presetSelect');
+        const name = sel && sel.value;
+        const merged = getMergedPresets();
+        let p = merged[name];
+        if(!p){
+          const key = Object.keys(merged).find(k => k.toLowerCase() === (name || '').toLowerCase());
+          if(key) p = merged[key];
+        }
+        if(!name || !p){ alert('Preset not found'); return }
+        document.getElementById('siteBg').value = p.bg;
+        document.getElementById('siteText').value = p.text;
+        document.getElementById('sitePrimary').value = p.primary;
+        applyFromInputs();
+      });
+
+      if(saveBtn) saveBtn.addEventListener('click', ()=>{
         const name = prompt('Nome do preset:');
         if(!name) return;
-        const presets = loadUserPresets();
-        presets[name] = { bg: bgInput.value.trim(), text: textInput.value.trim(), primary: primaryInput.value.trim() };
-        saveUserPresets(presets); refreshPresetList();
-      });
-
-      applyPreset.addEventListener('click', ()=>{
-        let name = (presetSelect.value || '').trim(); if(!name) return alert('Escolha um preset');
-        const merged = getMergedPresets(); let p = merged[name];
-        // try case-insensitive match if exact key not found
-        if(!p){
-          const found = Object.keys(merged).find(k=>k.toLowerCase() === name.toLowerCase());
-          if(found) p = merged[found];
-        }
-        if(!p) return alert('Preset não encontrado');
-        if(p.bg) root.style.setProperty('--site-bg','rgba('+p.bg+')');
-        if(p.text) root.style.setProperty('--site-text','rgba('+p.text+')');
-        if(p.primary) root.style.setProperty('--site-primary','rgba('+p.primary+')');
-        bgInput.value = p.bg || ''; textInput.value = p.text || ''; primaryInput.value = p.primary || '';
-      });
-
-      deletePreset.addEventListener('click', ()=>{
-        const name = presetSelect.value; if(!name) return alert('Escolha um preset');
         const user = loadUserPresets();
-        if(user[name]){ delete user[name]; saveUserPresets(user); refreshPresetList(); return; }
-        // If it's not in user presets, it's a default and cannot be deleted
-        if(defaultPresets[name]){ return alert('Não é possível excluir um preset padrão. Você pode sobrescrevê-lo salvando um preset com o mesmo nome.'); }
+        user.push({ name, bg: document.getElementById('siteBg').value, text: document.getElementById('siteText').value, primary: document.getElementById('sitePrimary').value });
+        saveUserPresets(user);
+        refreshPresetList();
       });
 
-      resetTheme.addEventListener('click', ()=>{
-        root.style.removeProperty('--site-bg'); root.style.removeProperty('--site-text'); root.style.removeProperty('--site-primary');
-        bgInput.value = ''; textInput.value = ''; primaryInput.value = '';
+      if(deleteBtn) deleteBtn.addEventListener('click', ()=>{
+        const sel = document.getElementById('presetSelect');
+        const name = sel && sel.value;
+        if(!name) return;
+        let user = loadUserPresets();
+        user = user.filter(u => u.name !== name);
+        saveUserPresets(user);
+        refreshPresetList();
       });
 
-      // apply on input change live
-      [bgInput,textInput,primaryInput].forEach(inp=>{
-        inp.addEventListener('change', applyFromInputs);
+      if(resetBtn) resetBtn.addEventListener('click', ()=>{
+        localStorage.removeItem('userPresets');
+        refreshPresetList();
       });
 
-      refreshPresetList();
-
-      // initialize inputs with current values
-      (function initInputs(){
-        const style = getComputedStyle(root);
-        const bg = style.getPropertyValue('--site-bg').trim().replace(/^rgba?\(|\)$/g,'');
-        const text = style.getPropertyValue('--site-text').trim().replace(/^rgba?\(|\)$/g,'');
-        const prim = style.getPropertyValue('--site-primary').trim().replace(/^rgba?\(|\)$/g,'');
-        bgInput.value = bg; textInput.value = text; primaryInput.value = prim;
-      })();
-
-    })();
+      const styles = getComputedStyle(document.documentElement);
+      const initBg = styles.getPropertyValue('--site-bg') || 'rgb(255 255 255 / 1)';
+      const initText = styles.getPropertyValue('--site-text') || 'rgb(0 0 0 / 1)';
+      const initPrimary = styles.getPropertyValue('--site-primary') || 'rgb(0 123 255 / 1)';
+      document.getElementById('siteBg').value = initBg.trim();
+      document.getElementById('siteText').value = initText.trim();
+      document.getElementById('sitePrimary').value = initPrimary.trim();
+    });
   </script>
 </body>
 </html>
-

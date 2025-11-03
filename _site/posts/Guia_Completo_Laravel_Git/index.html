@@ -4,211 +4,708 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guia Completo de Laravel e Git (Explicação Completa)</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-..." crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
   <style>
     :root {
-      <script>
-        // Theme presets and UI helpers
-        // defaultPresets: application-supplied presets that cannot be removed by users.
-        // They are merged with user-saved presets (from localStorage) for the dropdown.
-        const defaultPresets = {
-          "Marrom Pastel": { bg: 'rgb(239 231 227 / 1)', text: 'rgb(39 25 18 / 1)', primary: 'rgb(169 109 92 / 1)' }
-        };
+      --site-bg: rgb(255 255 255 / 1);
+      --site-text: rgb(0 0 0 / 1);
+      --site-primary: rgb(0 123 255 / 1);
+    }
+    body {
+      background-color: var(--site-bg);
+      color: var(--site-text);
+    }
+    a {
+      color: var(--site-primary);
+    }
+    .form-control {
+      background-color: var(--site-bg);
+      color: var(--site-text);
+      border-color: var(--site-primary);
+    }
+    .list-group-item {
+      background-color: var(--site-bg);
+      border-color: var(--site-primary);
+    }
+    mark {
+      background-color: var(--site-primary);
+      color: var(--site-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="d-flex justify-content-between align-items-center my-4">
+      <h1><a href="/" class="text-decoration-none">Guia Completo de Laravel e Git (Explicação Completa)</a></h1>
+      <div class="theme-controls">
+        <select id="presetSelect" class="form-select form-select-sm"></select>
+        <button id="applyPreset" class="btn btn-sm btn-secondary">Aplicar</button>
+        <button id="savePreset" class="btn btn-sm btn-primary">Salvar</button>
+        <button id="deletePreset" class="btn btn-sm btn-danger">Excluir</button>
+        <button id="resetPreset" class="btn btn-sm btn-warning">Resetar</button>
+        <input type="text" id="siteBg" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+        <input type="text" id="siteText" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+        <input type="text" id="sitePrimary" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+      </div>
+    </header>
+    <main>
+      <h1>Guia Completo Laravel e Git</h1>
+<p>No arquivo, você encontrará tags como  e  elas servem para que o eleventy não interprete o código entre as tags (importante principlamente ao copiar tags do laravel pois { {...} }[sem os espaços] também é utilizado em liquid, que o eleventy tenta interpretar)</p>
+<hr>
+<h1>Guia de Boas Práticas e Lembretes para Projetos Laravel</h1>
+<blockquote>
+<p>⚠️ <strong>Lembrete:</strong> Mantenha este guia sempre atualizado. Ele é a nossa referência para garantir a consistência e a qualidade em todos os projetos.</p>
+</blockquote>
+<h2>📦 Parte 1: Início e Configuração do Projeto</h2>
+<p>Esta seção cobre o primeiro passo: criar e rodar um novo projeto Laravel.</p>
+<h3>1.1. Criando um Novo Projeto</h3>
+<p>Use o Composer para criar um projeto com a versão mais recente do Laravel.</p>
+<pre><code class="language-bash"># Navegue até a pasta onde os projetos devem ficar
+cd C:/Documents/projects_laravel/
 
-        // Load user presets from localStorage. Stored format: [{ name, bg, text, primary }, ...]
-        function loadUserPresets() {
-          try { return JSON.parse(localStorage.getItem('userPresets') || '[]') } catch(e){ return [] }
-        }
+# Crie o projeto
+composer create-project laravel/laravel nome-do-projeto
 
-        // Persist user presets to localStorage.
-        function saveUserPresets(p){ localStorage.setItem('userPresets', JSON.stringify(p || [])) }
+# Acesse a pasta do projeto recém-criado
+cd nome-do-projeto
+</code></pre>
+<blockquote>
+<p>💡 <strong>Dica de Padrão:</strong> Padronize os nomes dos projetos com <code>kebab-case</code> (tudo minúsculo e separado por hífen). Ex: <code>sistema-gestao-clientes</code>.</p>
+</blockquote>
+<h3>1.2. Executando o Projeto</h3>
+<p>Você tem duas maneiras principais de rodar o ambiente de desenvolvimento:</p>
+<p><strong>A) Servidor Embutido do Artisan (Back-end e Front-end Simples)</strong></p>
+<p>Este comando sobe um servidor de desenvolvimento completo.</p>
+<pre><code class="language-bash">php artisan serve
+</code></pre>
+<blockquote>
+<p><strong>Nota:</strong> Com <code>artisan serve</code>, os assets (CSS, JS, imagens) devem estar na pasta <code>public</code> para serem carregados corretamente pelo navegador.</p>
+</blockquote>
+<p><strong>B) Vite (Front-end Moderno)</strong></p>
+<p>Este comando compila os assets (Vue, React, SASS, etc.) que estão na pasta <code>resources</code> e os serve com <em>Hot Module Replacement</em> (HMR), que atualiza a página sem precisar de recarregamento. É ideal para quem está trabalhando no front-end.</p>
+<pre><code class="language-bash">npm install
+npm run dev
+</code></pre>
+<blockquote>
+<p>💡 Use <code>npm run dev</code> em um terminal e <code>php artisan serve</code> em outro para ter o ambiente completo rodando.</p>
+</blockquote>
+<hr>
+<h2>🛠️ Parte 2: Desenvolvimento (O Ciclo MVC)</h2>
+<p>Aqui está o fluxo básico para criar novas funcionalidades no padrão Model-View-Controller.</p>
+<h3>2.1. Criando Model, Migration e Controller</h3>
+<p>Use o comando <code>make:model</code> com as flags <code>-mc</code> para criar o Model, a Migration e o Controller de uma só vez.</p>
+<pre><code class="language-bash"># Substitua &quot;NomeDoModel&quot; pelo nome da sua entidade no singular (ex: Produto, Usuario)
+php artisan make:model NomeDoModel -mc
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Lembrete:</strong> O Laravel segue convenções de nomenclatura. Models são no singular (<code>User</code>), enquanto controllers e migrations podem variar (<code>UserController</code>, <code>create_users_table</code>). Mantenha a consistência!</p>
+</blockquote>
+<h3>2.2. Editando a Migration (A Estrutura do Banco)</h3>
+<p>O arquivo da migration define as colunas da sua tabela no banco de dados.</p>
+<ol>
+<li><strong>Localização:</strong> <code>database/migrations/</code></li>
+<li><strong>O que fazer:</strong> Edite a função <code>up()</code> para adicionar as colunas.</li>
+</ol>
+<!-- end list -->
+<pre><code class="language-php">// Exemplo dentro do método up()
+$table-&gt;id(); // Chave primária auto-incremento
+$table-&gt;string('name'); // Coluna de texto (VARCHAR)
+$table-&gt;text('description')-&gt;nullable(); // Coluna de texto longo, pode ser nula
+$table-&gt;integer('quantity')-&gt;default(0); // Coluna de número inteiro com valor padrão 0
+$table-&gt;boolean('is_active')-&gt;default(true); // Coluna booleana
+$table-&gt;timestamps(); // Cria as colunas `created_at` e `updated_at`
+</code></pre>
+<blockquote>
+<p>💡 <strong>Dica de Padrão:</strong> Use nomes de colunas em inglês para facilitar a manutenção e a possível internacionalização do projeto.</p>
+</blockquote>
+<h3>2.3. Editando o Model (A Conexão com o Banco)</h3>
+<p>O Model é a classe PHP que representa a sua tabela. Nele, você precisa definir quais colunas podem ser preenchidas em massa.</p>
+<ol>
+<li><strong>Localização:</strong> <code>app/Models/</code></li>
+<li><strong>O que fazer:</strong> Adicione a propriedade <code>protected $fillable</code>.</li>
+</ol>
+<!-- end list -->
+<pre><code class="language-php">class NomeDoModel extends Model
+{
+    use HasFactory;
 
-        // Merge default and user presets into a single object keyed by preset name.
-        // User presets can shadow defaults but defaults remain present in the list.
-        function getMergedPresets(){
-          const user = loadUserPresets() || [];
-          // Convert user array into object entries then merge after defaults.
-          const userObjs = user.map(u => ({ [u.name]: { bg: u.bg, text: u.text, primary: u.primary } }));
-          return Object.assign({}, defaultPresets, ...userObjs);
-        }
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array&lt;int, string&gt;
+     */
+    protected $fillable = [
+        'name',
+        'description',
+        'quantity',
+        'is_active',
+    ];
+}
+</code></pre>
+<p>Isso é uma medida de segurança para evitar que dados indesejados sejam salvos no banco.</p>
+<hr>
+<h2>🧪 Parte 3: Gerenciamento do Banco de Dados</h2>
+<p>Com a estrutura definida, é hora de interagir com o banco.</p>
+<h3>3.1. Executando as Migrations</h3>
+<p>Este comando executa todas as migrations que ainda não foram rodadas, criando ou alterando as tabelas no banco.</p>
+<pre><code class="language-bash">php artisan migrate
+</code></pre>
+<h3>3.2. Populando o Banco com Seeders</h3>
+<p>Seeders são úteis para popular o banco com dados de teste.</p>
+<pre><code class="language-bash"># Roda todos os seus arquivos de Seeders
+php artisan db:seed
+</code></pre>
+<h3>3.3. Comando Mágico para Resetar o Ambiente</h3>
+<p>Em desenvolvimento, é comum querer apagar tudo e recomeçar. Este comando faz isso de forma rápida.</p>
+<pre><code class="language-bash"># APAGA todas as tabelas, roda as MIGRATIONS e depois os SEEDERS
+php artisan migrate:fresh --seed
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Atenção:</strong> <code>migrate:fresh</code> <strong>DESTRÓI TODOS OS DADOS</strong> do banco. Use apenas em ambiente de desenvolvimento.</p>
+</blockquote>
+<hr>
+<h2>🧩 Parte 4: Colaboração com Git e GitHub</h2>
+<p>Trabalhar em equipe exige um fluxo bem definido para compartilhar código.</p>
+<h3>4.1. O Conceito Mais Importante: <code>.gitignore</code> e a Pasta <code>vendor</code></h3>
+<p>Ao clonar um projeto Laravel do GitHub, você notará que a pasta <code>vendor</code> (que contém o próprio Laravel e suas dependências) não existe. <strong>Isso é intencional e correto.</strong></p>
+<ul>
+<li><strong>Por que <code>vendor/</code> é ignorada?</strong>
+<ol>
+<li><strong>Tamanho:</strong> A pasta é muito pesada e deixaria o repositório lento.</li>
+<li><strong>Redundância:</strong> O código não é seu. A lista de tudo que é necessário já está nos arquivos <code>composer.json</code> e <code>composer.lock</code>.</li>
+<li><strong>Recriável:</strong> Qualquer pessoa pode recriar a pasta <code>vendor</code> de forma idêntica com um único comando.</li>
+</ol>
+</li>
+</ul>
+<p>O erro <code>Command &quot;serve&quot; is not defined</code> acontece porque, sem a pasta <code>vendor</code>, os comandos do <code>artisan</code> não existem.</p>
+<h3>4.2. Fluxo de Trabalho: Configurando um Projeto Clonado</h3>
+<p>Siga estes passos <strong>toda vez</strong> que baixar o projeto em um novo local:</p>
+<ol>
+<li>
+<p><strong>Clonar o Repositório</strong></p>
+<pre><code class="language-bash">git clone &lt;url-do-repositorio&gt;
+cd nome-do-projeto
+</code></pre>
+</li>
+<li>
+<p><strong>Instalar Dependências (Recriar a pasta <code>vendor</code>)</strong></p>
+<pre><code class="language-bash">composer install
+</code></pre>
+</li>
+<li>
+<p><strong>Configurar o Arquivo de Ambiente (<code>.env</code>)</strong>
+O arquivo <code>.env</code> contém senhas e chaves, por isso também é ignorado pelo Git.</p>
+<pre><code class="language-bash"># Copia o arquivo de exemplo para criar o seu .env local
+cp .env.example .env
+</code></pre>
+</li>
+<li>
+<p><strong>Gerar a Chave da Aplicação</strong>
+Cada instalação precisa de uma chave de segurança única.</p>
+<pre><code class="language-bash">php artisan key:generate
+</code></pre>
+</li>
+<li>
+<p><strong>Configurar o Banco de Dados no <code>.env</code></strong>
+Abra o arquivo <code>.env</code> e ajuste as variáveis de banco de dados (<code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>).</p>
+</li>
+<li>
+<p><strong>Executar Migrations e Seeders</strong></p>
+<pre><code class="language-bash">php artisan migrate --seed
+</code></pre>
+</li>
+<li>
+<p><strong>Iniciar o Servidor</strong></p>
+<pre><code class="language-bash">php artisan serve
+</code></pre>
+</li>
+</ol>
+<h3>4.3. Fluxo do Dia a Dia</h3>
+<p><strong>Para enviar suas alterações (PC de Origem):</strong></p>
+<pre><code class="language-bash"># Adiciona todos os arquivos modificados
+git add .
 
-        // Rebuild the preset <select> with merged presets. Keeps defaults first.
-        function refreshPresetList(){
-          const select = document.getElementById('presetSelect');
-          if(!select) return;
-          const merged = getMergedPresets();
-          select.innerHTML = Object.keys(merged).map(k => `<option>${k}</option>`).join('');
-        }
+# Cria um &quot;pacote&quot; de alterações com uma mensagem descritiva
+git commit -m &quot;feat: implementa funcionalidade de login&quot;
 
-        // Apply current input values to CSS variables so the page theme updates.
-        function applyFromInputs(){
-          const bg = document.getElementById('siteBg').value;
-          const text = document.getElementById('siteText').value;
-          const primary = document.getElementById('sitePrimary').value;
-          document.documentElement.style.setProperty('--site-bg', bg);
-          document.documentElement.style.setProperty('--site-text', text);
-          document.documentElement.style.setProperty('--site-primary', primary);
-        }
+# Envia o pacote para o repositório no GitHub
+git push
+</code></pre>
+<p><strong>Para receber as alterações (PC de Destino):</strong></p>
+<pre><code class="language-bash"># Baixa as últimas alterações do repositório
+git pull
 
-        // Wire up the UI once the DOM is ready
-        document.addEventListener('DOMContentLoaded', ()=>{
-          refreshPresetList();
-          const applyBtn = document.getElementById('applyPreset');
-          const saveBtn = document.getElementById('savePreset');
-          const deleteBtn = document.getElementById('deletePreset');
-          const resetBtn = document.getElementById('resetPreset');
+# (Opcional) Se alguém adicionou uma nova biblioteca, atualize as dependências
+composer install
+</code></pre>
+<hr>
+<h2>✅ Resumo Rápido (Cheatsheet)</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Comando</th>
+<th style="text-align:left">O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>composer create-project</code></td>
+<td style="text-align:left">Cria um novo projeto Laravel.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>php artisan serve</code></td>
+<td style="text-align:left">Inicia o servidor de desenvolvimento.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>php artisan make:model Nome -mc</code></td>
+<td style="text-align:left">Cria Model, Migration e Controller.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>php artisan migrate</code></td>
+<td style="text-align:left">Executa as migrations para criar tabelas.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>php artisan db:seed</code></td>
+<td style="text-align:left">Popula o banco com dados de teste.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>php artisan migrate:fresh --seed</code></td>
+<td style="text-align:left"><strong>APAGA TUDO</strong> e recria o banco do zero.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>composer install</code></td>
+<td style="text-align:left">Instala as dependências (recria a pasta <code>vendor</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>php artisan key:generate</code></td>
+<td style="text-align:left">Gera a chave de segurança no arquivo <code>.env</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<blockquote>
+<p>📌 <strong>Nota para a equipe:</strong> Para pré-visualizar este arquivo <code>.md</code> formatado no VSCode, use o atalho <code>Ctrl + Shift + V</code>.</p>
+</blockquote>
+<h2>Laravel - Lembretes Rápidos</h2>
+<h1>📌 Guia Rápido Laravel — Lembretes do Dia a Dia</h1>
+<blockquote>
+<p>⚠️ <strong>Lembrete para a equipe:</strong> mantenha este guia atualizado sempre que novas versões do Laravel forem lançadas ou quando mudarmos a forma de trabalhar no projeto.</p>
+</blockquote>
+<hr>
+<h2>📦 Criando um Projeto Laravel</h2>
+<pre><code class="language-bash">composer create-project laravel/laravel nome-do-projeto
+cd nome-do-projeto
+</code></pre>
+<p>💡 Padronize os nomes com <code>kebab-case</code>, ex: <code>chatbot-agua-inteligente</code>.</p>
+<hr>
+<h2>🚀 Executando o Projeto</h2>
+<p>Rodar o servidor embutido:</p>
+<pre><code class="language-bash">php artisan serve
+</code></pre>
+<p>💡 <strong>Atenção:</strong> coloque os <strong>assets (CSS, JS, imagens)</strong> em <code>public/assets</code> para funcionarem corretamente.</p>
+<p>Compilar assets com <strong>Vite</strong>:</p>
+<pre><code class="language-bash">npm install
+npm run dev
+</code></pre>
+<p>💡 O comando compila os arquivos de <code>resources/</code> com base no <code>vite.config.js</code>.</p>
+<hr>
+<h2>🛠️ Criando Estruturas Rápidas</h2>
+<p>Criação de Model, Migration, Controller, Factory e Seeder:</p>
+<pre><code class="language-bash">php artisan make:model NomeDoModel -mcrfs
+</code></pre>
+<ul>
+<li><code>-m</code> → cria migration</li>
+<li><code>-c</code> → cria controller</li>
+<li><code>-r</code> → controller resource</li>
+<li><code>-f</code> → cria factory</li>
+<li><code>-s</code> → cria seeder</li>
+</ul>
+<p>Separado:</p>
+<pre><code class="language-bash">php artisan make:controller NomeController
+</code></pre>
+<p>⚠️ Sempre mantenha consistência nos nomes e namespaces.</p>
+<hr>
+<h2>✏️ Migrações (Banco de Dados)</h2>
+<p>Editar o método <code>up()</code> em <code>database/migrations/</code>:</p>
+<pre><code class="language-php">$table-&gt;string('nome');
+$table-&gt;integer('idade');
+$table-&gt;boolean('ativo');
+</code></pre>
+<p>Executar migrations:</p>
+<pre><code class="language-bash">php artisan migrate
+</code></pre>
+<p>Reverter última:</p>
+<pre><code class="language-bash">php artisan migrate:rollback
+</code></pre>
+<p>Recriar tudo:</p>
+<pre><code class="language-bash">php artisan migrate:fresh --seed
+</code></pre>
+<p>⚠️ <code>migrate:fresh</code> apaga todas as tabelas — só use em <strong>desenvolvimento</strong>.</p>
+<hr>
+<h2>💾 Models e Relacionamentos</h2>
+<p>Em <code>app/Models/NomeDoModel.php</code>:</p>
+<pre><code class="language-php">class NomeDoModel extends Model
+{
+    protected $fillable = ['nome', 'idade', 'ativo'];
 
-          // Apply selected preset values into the inputs and update the page theme.
-          if(applyBtn) applyBtn.addEventListener('click', ()=>{
-            const sel = document.getElementById('presetSelect');
-            const name = sel && sel.value;
-            const merged = getMergedPresets();
-            // Case-insensitive lookup: try exact first, then fallback to insensitive match.
-            let p = merged[name];
-            if(!p){
-              const key = Object.keys(merged).find(k => k.toLowerCase() === (name || '').toLowerCase());
-              if(key) p = merged[key];
-            }
-            if(!name || !p){ alert('Preset not found'); return }
-            document.getElementById('siteBg').value = p.bg;
-            document.getElementById('siteText').value = p.text;
-            document.getElementById('sitePrimary').value = p.primary;
-            applyFromInputs();
-          });
+    public function posts() {
+        return $this-&gt;hasMany(Post::class);
+    }
+}
+</code></pre>
+<hr>
+<h2>🌱 Seeders &amp; Factories</h2>
+<p>Criar seeder:</p>
+<pre><code class="language-bash">php artisan make:seeder UsuarioSeeder
+php artisan db:seed --class=UsuarioSeeder
+</code></pre>
+<p>💡 Use <code>faker</code> nas factories para dados realistas.</p>
+<hr>
+<h2>🌐 Rotas (Routing)</h2>
+<pre><code class="language-php">Route::get('/usuarios', [UsuarioController::class, 'index']);
+Route::resource('posts', PostController::class);
+</code></pre>
+<p>💡 <code>Route::resource</code> gera um CRUD completo.</p>
+<hr>
+<h2>✅ Validação de Dados</h2>
+<pre><code class="language-php">$request-&gt;validate([
+  'titulo' =&gt; 'required|unique:posts|max:255',
+  'conteudo' =&gt; 'required',
+]);
+</code></pre>
+<hr>
+<h2>📄 Blade (Views)</h2>
+<pre><code class="language-blade">
 
-          // Save a new user preset (prompt for a name). Prevent empty names.
-          if(saveBtn) saveBtn.addEventListener('click', ()=>{
-            const name = prompt('Nome do preset:');
-            if(!name) return;
-            const user = loadUserPresets();
-            user.push({ name, bg: document.getElementById('siteBg').value, text: document.getElementById('siteText').value, primary: document.getElementById('sitePrimary').value });
-            saveUserPresets(user);
-            refreshPresetList();
-          });
 
-          // Delete a preset from user presets only. Default presets remain protected.
-          if(deleteBtn) deleteBtn.addEventListener('click', ()=>{
-            const sel = document.getElementById('presetSelect');
-            const name = sel && sel.value;
-            if(!name) return;
-            let user = loadUserPresets();
-            user = user.filter(u => u.name !== name);
-            saveUserPresets(user);
-            refreshPresetList();
-          });
+@extends('layouts.app')
 
-          // Reset removes all user presets and leaves defaults intact.
-          if(resetBtn) resetBtn.addEventListener('click', ()=>{
-            localStorage.removeItem('userPresets');
-            refreshPresetList();
-          });
+@section('content')
+  &lt;h1&gt;{{ $post-&gt;titulo }}&lt;/h1&gt;
+  @foreach ($posts as $post)
+    &lt;div&gt;{{ $post-&gt;conteudo }}&lt;/div&gt;
+  @endforeach
+@endsection
 
-          // Initialize inputs from CSS variables so the UI reflects current theme.
-          const styles = getComputedStyle(document.documentElement);
-          const initBg = styles.getPropertyValue('--site-bg') || 'rgb(255 255 255 / 1)';
-          const initText = styles.getPropertyValue('--site-text') || 'rgb(0 0 0 / 1)';
-          const initPrimary = styles.getPropertyValue('--site-primary') || 'rgb(0 123 255 / 1)';
-          document.getElementById('siteBg').value = initBg.trim();
-          document.getElementById('siteText').value = initText.trim();
-          document.getElementById('sitePrimary').value = initPrimary.trim();
-        });
-      </script>
-      const savePreset = document.getElementById('savePreset');
-      const applyPreset = document.getElementById('applyPreset');
-      const deletePreset = document.getElementById('deletePreset');
-      const resetTheme = document.getElementById('resetTheme');
 
+
+</code></pre>
+<hr>
+<h2>⭐ Comandos Artisan Úteis</h2>
+<pre><code class="language-bash">php artisan route:list      # listar rotas
+php artisan tinker          # terminal interativo
+php artisan config:clear    # limpar cache de configs
+php artisan cache:clear     # limpar cache geral
+php artisan migrate:status  # ver status das migrations
+</code></pre>
+<hr>
+<h2>📤 Métodos HTTP Importantes</h2>
+<ul>
+<li><strong>GET</strong> → buscar dados</li>
+<li><strong>POST</strong> → criar</li>
+<li><strong>PUT/PATCH</strong> → atualizar (<code>@method('PUT')</code>)</li>
+<li><strong>DELETE</strong> → excluir (<code>@method('DELETE')</code>)</li>
+</ul>
+<hr>
+<h2>💻 Estrutura de Pastas Recomendada</h2>
+<pre><code>C:/Documents/projects_laravel/nome-do-projeto/
+├── app/Http/Controllers
+├── app/Models
+├── database/migrations
+├── resources/views
+├── routes/web.php
+└── public/
+</code></pre>
+<p>⚠️ Padrão da equipe: todos os projetos ficam em <code>projects_laravel/</code>.</p>
+<hr>
+<h2>🧩 GitHub e .gitignore</h2>
+<p>A pasta <code>vendor/</code> <strong>não vai para o GitHub</strong> porque:</p>
+<ul>
+<li>é pesada,</li>
+<li>é recriada com <code>composer install</code>,</li>
+<li>não é código nosso.</li>
+</ul>
+<hr>
+<h3>Após clonar um projeto:</h3>
+<ol>
+<li>Instalar dependências:</li>
+</ol>
+<pre><code class="language-bash">composer install
+npm install
+</code></pre>
+<ol start="2">
+<li>Copiar <code>.env</code>:</li>
+</ol>
+<pre><code class="language-bash">cp .env.example .env
+</code></pre>
+<ol start="3">
+<li>Gerar chave:</li>
+</ol>
+<pre><code class="language-bash">php artisan key:generate
+</code></pre>
+<ol start="4">
+<li>Configurar banco no <code>.env</code>:</li>
+</ol>
+<pre><code class="language-env">DB_DATABASE=seu_banco
+DB_USERNAME=seu_usuario
+DB_PASSWORD=sua_senha
+</code></pre>
+<ol start="5">
+<li>Rodar migrations:</li>
+</ol>
+<pre><code class="language-bash">php artisan migrate
+</code></pre>
+<ol start="6">
+<li>Rodar seeders (opcional):</li>
+</ol>
+<pre><code class="language-bash">php artisan db:seed
+</code></pre>
+<ol start="7">
+<li>Recriar tudo de uma vez:</li>
+</ol>
+<pre><code class="language-bash">php artisan migrate:fresh --seed
+</code></pre>
+<ol start="8">
+<li>Iniciar servidor:</li>
+</ol>
+<pre><code class="language-bash">php artisan serve
+</code></pre>
+<hr>
+<h2>🔁 Fluxo com Git</h2>
+<h3>No PC de origem:</h3>
+<pre><code class="language-bash">git add .
+git commit -m &quot;mensagem do commit&quot;
+git push
+</code></pre>
+<h3>No PC de destino:</h3>
+<pre><code class="language-bash">git clone &lt;url-do-repositorio&gt;
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+</code></pre>
+<p>💡 Use o <strong>GitHub Desktop</strong> se estiver aprendendo Git.</p>
+<hr>
+<h2>🔧 Extensões Úteis VS Code</h2>
+<ul>
+<li>Laravel Extension Pack</li>
+<li>Laravel Blade Snippets</li>
+<li>PHP Intelephense</li>
+<li>DotENV</li>
+<li>Laravel Artisan</li>
+</ul>
+<hr>
+<h2>✅ Resumo Express</h2>
+<ul>
+<li><code>composer create-project</code> → cria projeto</li>
+<li><code>php artisan serve</code> → inicia servidor</li>
+<li><code>php artisan make:model Nome -mcrfs</code> → cria estrutura completa</li>
+<li><code>php artisan migrate:fresh --seed</code> → recria banco com dados de teste</li>
+<li><code>php artisan route:list</code> → lista rotas</li>
+<li>Nunca suba <code>vendor/</code> ou <code>.env</code></li>
+<li>Após clonar: <code>composer install</code> + <code>.env</code> + <code>key:generate</code> + <code>migrate</code></li>
+</ul>
+<hr>
+<p>📌 <strong>Nota final para a equipe:</strong> use <code>Ctrl + Shift + V</code> no VSCode para visualizar este <code>.md</code>.</p>
+<h2>PHP - Comparações Inline</h2>
+<h2>✅ Comparação: <code>??</code> vs <code>?:</code> vs <code>if...else</code></h2>
+<table>
+<thead>
+<tr>
+<th>Sintaxe</th>
+<th>Nome</th>
+<th>Quando usar</th>
+<th>Exemplo</th>
+<th>Equivalente com <code>if...else</code></th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$x = $a ?? 'valor padrão';</code></td>
+<td><strong>Null Coalescing</strong> (<code>??</code>)</td>
+<td>Quando quer usar um valor <strong>caso não seja <code>null</code></strong></td>
+<td><code>$nome = $user-&gt;nome ?? 'Anônimo';</code></td>
+<td><code>if ($user-&gt;nome !== null) $nome = $user-&gt;nome; else $nome = 'Anônimo';</code></td>
+<td>Usa <code>$user-&gt;nome</code> se existir, senão <code>'Anônimo'</code></td>
+</tr>
+<tr>
+<td><code>$x = $a ?: 'valor padrão';</code></td>
+<td><strong>Ternário simplificado</strong> (<code>?:</code>)</td>
+<td>Quando quer usar um valor <strong>caso ele não seja &quot;falsy&quot;</strong> (<code>null</code>, <code>false</code>, <code>0</code>, <code>''</code>, etc.)</td>
+<td><code>$nome = $user-&gt;nome ?: 'Anônimo';</code></td>
+<td><code>if ($user-&gt;nome) $nome = $user-&gt;nome; else $nome = 'Anônimo';</code></td>
+<td>Usa <code>$user-&gt;nome</code> se for &quot;verdadeiro&quot;, senão <code>'Anônimo'</code></td>
+</tr>
+<tr>
+<td><code>if ($a) { $x = $a; } else { $x = 'valor padrão'; }</code></td>
+<td><code>if...else</code> tradicional</td>
+<td>Quando precisa de mais controle ou lógica complexa</td>
+<td><code>if ($user-&gt;nome) { $nome = $user-&gt;nome; } else { $nome = 'Anônimo'; }</code></td>
+<td>—</td>
+<td>Usa <code>$user-&gt;nome</code> se for &quot;verdadeiro&quot;, senão <code>'Anônimo'</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>🔍 Diferença principal entre <code>??</code> e <code>?:</code></h2>
+<ul>
+<li><code>??</code> só verifica se a <strong>variável existe</strong> e <strong>não é <code>null</code></strong>.</li>
+<li><code>?:</code> verifica se a <strong>variável é &quot;falsy&quot;</strong> (vazia, zero, falsa, null, etc.)</li>
+</ul>
+<hr>
+<h3>✅ Exemplo prático:</h3>
+<pre><code class="language-php">$user-&gt;idade = 0;
+</code></pre>
+<ul>
+<li><code>{{ $user-&gt;idade ?? 'Sem idade' }}</code> → mostra <code>0</code> ✅ (porque <code>0</code> <strong>não é null</strong>)</li>
+<li><code>{{ $user-&gt;idade ?: 'Sem idade' }}</code> → mostra <code>'Sem idade'</code> ❌ (porque <code>0</code> é considerado &quot;falsy&quot;)</li>
+</ul>
+<hr>
+<h2>📌 Quando usar cada um?</h2>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verificar se a variável existe e não é null</td>
+<td><code>??</code></td>
+</tr>
+<tr>
+<td>Verificar se a variável tem um valor &quot;verdadeiro&quot; (não vazio, não falso, etc.)</td>
+<td><code>?:</code></td>
+</tr>
+<tr>
+<td>Precisa de condições mais complexas ou várias instruções</td>
+<td><code>if...else</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>✅ Resumo simplificado:</h2>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Leitura humana</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$x = $a ?? 'padrão';</code></td>
+<td>Se <code>$a</code> não for <code>null</code>, usa <code>$a</code>, senão usa <code>'padrão'</code></td>
+</tr>
+<tr>
+<td><code>$x = $a ?: 'padrão';</code></td>
+<td>Se <code>$a</code> for verdadeiro (não vazio, não zero...), usa <code>$a</code>, senão <code>'padrão'</code></td>
+</tr>
+<tr>
+<td><code>if ($a) { ... } else { ... }</code></td>
+<td>Quando precisa de lógica mais detalhada</td>
+</tr>
+</tbody>
+</table>
+<hr>
+
+    </main>
+    <footer class="mt-5 text-center text-muted">
+      <p>Feito com <a href="https://www.11ty.dev/">Eleventy</a></p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
       const defaultPresets = {
-        "Marrom Pastel": { bg: '245,238,230,1', text: '70,50,40,0.95', primary: '150,111,51,1' }
+        "Marrom Pastel": { bg: 'rgb(239 231 227 / 1)', text: 'rgb(39 25 18 / 1)', primary: 'rgb(169 109 92 / 1)' }
       };
 
-      // return only user-stored presets (not including defaults)
-      function loadUserPresets(){
-        const raw = localStorage.getItem('themePresets');
-        try{ return raw ? JSON.parse(raw) : {}; }catch(e){ return {}; }
+      function loadUserPresets() {
+        try { return JSON.parse(localStorage.getItem('userPresets') || '[]') } catch(e){ return [] }
       }
 
-      function saveUserPresets(obj){ localStorage.setItem('themePresets', JSON.stringify(obj)); }
+      function saveUserPresets(p){ localStorage.setItem('userPresets', JSON.stringify(p || [])) }
 
       function getMergedPresets(){
-        const user = loadUserPresets();
-        return Object.assign({}, defaultPresets, user || {});
+        const user = loadUserPresets() || [];
+        const userObjs = user.map(u => ({ [u.name]: { bg: u.bg, text: u.text, primary: u.primary } }));
+        return Object.assign({}, defaultPresets, ...userObjs);
       }
 
       function refreshPresetList(){
+        const select = document.getElementById('presetSelect');
+        if(!select) return;
         const merged = getMergedPresets();
-
-        presetSelect.innerHTML = '';
-        const empty = document.createElement('option'); empty.value=''; empty.textContent='— selecione —'; presetSelect.appendChild(empty);
-        Object.keys(merged).forEach(k=>{
-          const opt = document.createElement('option'); opt.value = k; opt.textContent = k; presetSelect.appendChild(opt);
-        });
-        // ensure no stale selection
-        presetSelect.value = '';
+        select.innerHTML = Object.keys(merged).map(k => `<option>${k}</option>`).join('');
       }
 
       function applyFromInputs(){
-        const bg = bgInput.value.trim(); const text = textInput.value.trim(); const prim = primaryInput.value.trim();
-        if(bg) root.style.setProperty('--site-bg', 'rgba(' + bg + ')');
-        if(text) root.style.setProperty('--site-text', 'rgba(' + text + ')');
-        if(prim) root.style.setProperty('--site-primary', 'rgba(' + prim + ')');
+        const bg = document.getElementById('siteBg').value;
+        const text = document.getElementById('siteText').value;
+        const primary = document.getElementById('sitePrimary').value;
+        document.documentElement.style.setProperty('--site-bg', bg);
+        document.documentElement.style.setProperty('--site-text', text);
+        document.documentElement.style.setProperty('--site-primary', primary);
       }
 
-      // events
-      savePreset.addEventListener('click', ()=>{
+      refreshPresetList();
+      const applyBtn = document.getElementById('applyPreset');
+      const saveBtn = document.getElementById('savePreset');
+      const deleteBtn = document.getElementById('deletePreset');
+      const resetBtn = document.getElementById('resetPreset');
+
+      if(applyBtn) applyBtn.addEventListener('click', ()=>{
+        const sel = document.getElementById('presetSelect');
+        const name = sel && sel.value;
+        const merged = getMergedPresets();
+        let p = merged[name];
+        if(!p){
+          const key = Object.keys(merged).find(k => k.toLowerCase() === (name || '').toLowerCase());
+          if(key) p = merged[key];
+        }
+        if(!name || !p){ alert('Preset not found'); return }
+        document.getElementById('siteBg').value = p.bg;
+        document.getElementById('siteText').value = p.text;
+        document.getElementById('sitePrimary').value = p.primary;
+        applyFromInputs();
+      });
+
+      if(saveBtn) saveBtn.addEventListener('click', ()=>{
         const name = prompt('Nome do preset:');
         if(!name) return;
-        const presets = loadUserPresets();
-        presets[name] = { bg: bgInput.value.trim(), text: textInput.value.trim(), primary: primaryInput.value.trim() };
-        saveUserPresets(presets); refreshPresetList();
-      });
-
-      applyPreset.addEventListener('click', ()=>{
-        let name = (presetSelect.value || '').trim(); if(!name) return alert('Escolha um preset');
-        const merged = getMergedPresets(); let p = merged[name];
-        // try case-insensitive match if exact key not found
-        if(!p){
-          const found = Object.keys(merged).find(k=>k.toLowerCase() === name.toLowerCase());
-          if(found) p = merged[found];
-        }
-        if(!p) return alert('Preset não encontrado');
-        if(p.bg) root.style.setProperty('--site-bg','rgba('+p.bg+')');
-        if(p.text) root.style.setProperty('--site-text','rgba('+p.text+')');
-        if(p.primary) root.style.setProperty('--site-primary','rgba('+p.primary+')');
-        bgInput.value = p.bg || ''; textInput.value = p.text || ''; primaryInput.value = p.primary || '';
-      });
-
-      deletePreset.addEventListener('click', ()=>{
-        const name = presetSelect.value; if(!name) return alert('Escolha um preset');
         const user = loadUserPresets();
-        if(user[name]){ delete user[name]; saveUserPresets(user); refreshPresetList(); return; }
-        // If it's not in user presets, it's a default and cannot be deleted
-        if(defaultPresets[name]){ return alert('Não é possível excluir um preset padrão. Você pode sobrescrevê-lo salvando um preset com o mesmo nome.'); }
+        user.push({ name, bg: document.getElementById('siteBg').value, text: document.getElementById('siteText').value, primary: document.getElementById('sitePrimary').value });
+        saveUserPresets(user);
+        refreshPresetList();
       });
 
-      resetTheme.addEventListener('click', ()=>{
-        root.style.removeProperty('--site-bg'); root.style.removeProperty('--site-text'); root.style.removeProperty('--site-primary');
-        bgInput.value = ''; textInput.value = ''; primaryInput.value = '';
+      if(deleteBtn) deleteBtn.addEventListener('click', ()=>{
+        const sel = document.getElementById('presetSelect');
+        const name = sel && sel.value;
+        if(!name) return;
+        let user = loadUserPresets();
+        user = user.filter(u => u.name !== name);
+        saveUserPresets(user);
+        refreshPresetList();
       });
 
-      // apply on input change live
-      [bgInput,textInput,primaryInput].forEach(inp=>{
-        inp.addEventListener('change', applyFromInputs);
+      if(resetBtn) resetBtn.addEventListener('click', ()=>{
+        localStorage.removeItem('userPresets');
+        refreshPresetList();
       });
 
-      refreshPresetList();
-
-      // initialize inputs with current values
-      (function initInputs(){
-        const style = getComputedStyle(root);
-        const bg = style.getPropertyValue('--site-bg').trim().replace(/^rgba?\(|\)$/g,'');
-        const text = style.getPropertyValue('--site-text').trim().replace(/^rgba?\(|\)$/g,'');
-        const prim = style.getPropertyValue('--site-primary').trim().replace(/^rgba?\(|\)$/g,'');
-        bgInput.value = bg; textInput.value = text; primaryInput.value = prim;
-      })();
-
-    })();
+      const styles = getComputedStyle(document.documentElement);
+      const initBg = styles.getPropertyValue('--site-bg') || 'rgb(255 255 255 / 1)';
+      const initText = styles.getPropertyValue('--site-text') || 'rgb(0 0 0 / 1)';
+      const initPrimary = styles.getPropertyValue('--site-primary') || 'rgb(0 123 255 / 1)';
+      document.getElementById('siteBg').value = initBg.trim();
+      document.getElementById('siteText').value = initText.trim();
+      document.getElementById('sitePrimary').value = initPrimary.trim();
+    });
   </script>
 </body>
 </html>
-

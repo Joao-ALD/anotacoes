@@ -1,0 +1,50 @@
+<hr>
+<h2>title: Documentação (redirect)
+layout: layout.njk</h2>
+<meta http-equiv="refresh" content="0; URL=/posts/documentacao-do-projeto/" />
+<p>Se o redirecionamento não funcionar, acesse: <a href="/posts/documentacao-do-projeto/">Documentação do Projeto</a>.</p>
+<h2>Estrutura principal</h2>
+<ul>
+<li><code>src/</code> — pasta de entrada com conteúdo e templates.</li>
+<li><code>src/posts/</code> — suas anotações em Markdown (cada arquivo vira uma página).</li>
+<li><code>src/_includes/</code> — partials e layouts (por exemplo <code>layout.njk</code>).</li>
+<li><code>.eleventy.js</code> — arquivo de configuração do Eleventy (coleções, passthroughs, index de busca).</li>
+<li><code>_site/</code> — saída gerada pelo Eleventy (não editar diretamente).</li>
+</ul>
+<h2>Layout</h2>
+<p>O layout principal está em <code>src/_includes/layout.njk</code>.</p>
+<ul>
+<li>Contém o HTML base, inclusão do Bootstrap, variáveis CSS (<code>--site-bg</code>, <code>--site-text</code>, <code>--site-primary</code>) e o painel de tema (offcanvas) que permite ajustar cores em RGBA e salvar presets localmente.</li>
+<li>O painel de tema agora inclui um preset padrão chamado <strong>Marrom Pastel</strong>. Presets do usuário são armazenados em <code>localStorage</code> sob a chave <code>themePresets</code>.</li>
+</ul>
+<h2>Busca (search.json)</h2>
+<ul>
+<li>O arquivo <code>/search.json</code> é gerado por <code>src/search.json.11ty.js</code> a partir da coleção <code>searchIndex</code> configurada em <code>.eleventy.js</code>.</li>
+<li>A coleção inclui campos: <code>title</code>, <code>tags</code>, <code>url</code>, <code>snippet</code> e <code>searchContent</code> (texto limpo e em lowercase, preservando texto em blocos de código para indexação).</li>
+<li>O cliente usa Fuse.js para busca fuzzy. O código cliente foi ajustado para usar <code>searchContent</code> como uma das chaves.</li>
+</ul>
+<h2>Tags</h2>
+<ul>
+<li>Existe uma página <code>Tags Map</code> que lista tags e posts correspondentes (<code>src/tags-map.njk</code>).</li>
+<li>Se aparecer <code>tag/undefined</code>, verifique front matter nos posts — posts sem <code>tags:</code> podem gerar este caminho.</li>
+</ul>
+<h2>Como contribuir</h2>
+<ul>
+<li>Adicione novas anotações em <code>src/posts/</code> com front matter YAML:</li>
+</ul>
+<pre><code class="language-yaml">---
+title: Meu novo post
+layout: layout.njk
+tags: [tag1, tag2]
+---
+</code></pre>
+<ul>
+<li>Rode <code>npm run build</code> para compilar o site localmente e <code>npm run start</code> para rodar o servidor de desenvolvimento (com <code>npx eleventy --serve</code>).</li>
+</ul>
+<h2>Notas de implementação</h2>
+<ul>
+<li>O painel de tema implementa presets padrão mesclados com presets do usuário. Presets padrão não podem ser removidos via UI; o usuário pode sobrescrever salvando um preset com o mesmo nome.</li>
+<li>A ação de salvar presets persiste apenas em <code>localStorage</code> por design (não há backend para presets no projeto atual).</li>
+</ul>
+<hr>
+<p>Se precisar que eu exporte esses presets para um arquivo JSON dentro do repositório ou que eu adicione um botão que aplique o preset &quot;Marrom Pastel&quot; por padrão ao carregar o site, diga que eu implemento.</p>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guia de Comandos Laravel e Git</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <style>
+    :root {
+      --site-bg: rgb(255 255 255 / 1);
+      --site-text: rgb(0 0 0 / 1);
+      --site-primary: rgb(0 123 255 / 1);
+    }
+    body {
+      background-color: var(--site-bg);
+      color: var(--site-text);
+    }
+    a {
+      color: var(--site-primary);
+    }
+    .form-control {
+      background-color: var(--site-bg);
+      color: var(--site-text);
+      border-color: var(--site-primary);
+    }
+    .list-group-item {
+      background-color: var(--site-bg);
+      border-color: var(--site-primary);
+    }
+    mark {
+      background-color: var(--site-primary);
+      color: var(--site-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="d-flex justify-content-between align-items-center my-4">
+      <h1><a href="/" class="text-decoration-none">Guia de Comandos Laravel e Git</a></h1>
+      <div class="theme-controls">
+        <select id="presetSelect" class="form-select form-select-sm"></select>
+        <button id="applyPreset" class="btn btn-sm btn-secondary">Aplicar</button>
+        <button id="savePreset" class="btn btn-sm btn-primary">Salvar</button>
+        <button id="deletePreset" class="btn btn-sm btn-danger">Excluir</button>
+        <button id="resetPreset" class="btn btn-sm btn-warning">Resetar</button>
+        <input type="text" id="siteBg" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+        <input type="text" id="siteText" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+        <input type="text" id="sitePrimary" class="form-control form-control-sm d-inline-block" style="width: 120px;">
+      </div>
+    </header>
+    <main>
+      <h1>📗 Comandos Laravel e Git - Guia Rápido</h1>
+<p><strong>1. Criar um novo projeto Laravel</strong><br>
+Use o Composer para iniciar um novo projeto Laravel.</p>
+<pre><code class="language-bash">composer create-project laravel/laravel nome-do-projeto
+</code></pre>
+<p><strong>2. Iniciar o servidor de desenvolvimento</strong><br>
+Executa o servidor local embutido do Laravel.</p>
+<pre><code class="language-bash">php artisan serve
+</code></pre>
+<p><strong>3. Instalar dependências do front-end</strong><br>
+Instala os pacotes definidos no <code>package.json</code>.</p>
+<pre><code class="language-bash">npm install
+</code></pre>
+<p><strong>4. Compilar assets com Vite</strong><br>
+Compila os arquivos front-end com hot reload.</p>
+<pre><code class="language-bash">npm run dev
+</code></pre>
+<p><strong>5. Criar Model, Migration e Controller</strong><br>
+Gera estrutura completa para uma entidade.</p>
+<pre><code class="language-bash">php artisan make:model Nome -mc
+</code></pre>
+<p><strong>6. Executar as migrations</strong><br>
+Cria as tabelas no banco de dados.</p>
+<pre><code class="language-bash">php artisan migrate
+</code></pre>
+<p><strong>7. Popular o banco com dados de teste</strong><br>
+Executa os seeders definidos.</p>
+<pre><code class="language-bash">php artisan db:seed
+</code></pre>
+<p><strong>8. Apagar e recriar o banco com dados de teste</strong><br>
+Limpa todas as tabelas e recria com seeders.</p>
+<pre><code class="language-bash">php artisan migrate:fresh --seed
+</code></pre>
+<p><strong>9. Instalar dependências do Laravel</strong><br>
+Recria a pasta <code>vendor/</code> com todas as dependências.</p>
+<pre><code class="language-bash">composer install
+</code></pre>
+<p><strong>10. Gerar chave de segurança no .env</strong><br>
+Cria a chave de criptografia da aplicação.</p>
+<pre><code class="language-bash">php artisan key:generate
+</code></pre>
+<p><strong>11. Clonar repositório do GitHub</strong><br>
+Baixa o projeto remoto para sua máquina.</p>
+<pre><code class="language-bash">git clone https://URL_DO_SEU_REPOSITORIO.git
+</code></pre>
+<p><strong>12. Adicionar arquivos modificados ao commit</strong><br>
+Prepara os arquivos para serem versionados.</p>
+<pre><code class="language-bash">git add .
+</code></pre>
+<p><strong>13. Criar commit com mensagem</strong><br>
+Salva as alterações localmente com uma descrição.</p>
+<pre><code class="language-bash">git commit -m &quot;mensagem&quot;
+</code></pre>
+<p><strong>14. Enviar alterações para o GitHub</strong><br>
+Publica suas alterações no repositório remoto.</p>
+<pre><code class="language-bash">git push
+</code></pre>
+<p><strong>15. Receber alterações do GitHub</strong><br>
+Atualiza seu projeto com as últimas mudanças.</p>
+<pre><code class="language-bash">git pull
+</code></pre>
+<p><strong>16. Listar todas as rotas</strong><br>
+Mostra todas as rotas registradas no projeto.</p>
+<pre><code class="language-bash">php artisan route:list
+</code></pre>
+<p><strong>17. Abrir terminal interativo do Laravel</strong><br>
+Permite testar comandos e interagir com os Models.</p>
+<pre><code class="language-bash">php artisan tinker
+</code></pre>
+<p><strong>18. Limpar cache de configurações</strong><br>
+Remove o cache das configurações da aplicação.</p>
+<pre><code class="language-bash">php artisan config:clear
+</code></pre>
+<p><strong>19. Limpar cache geral</strong><br>
+Remove todos os caches da aplicação.</p>
+<pre><code class="language-bash">php artisan cache:clear
+</code></pre>
+<p><strong>20. Verificar status das migrations</strong><br>
+Mostra quais migrations já foram executadas.</p>
+<pre><code class="language-bash">php artisan migrate:status
+</code></pre>
+<p><strong>21. Criar um seeder</strong><br>
+Gera um arquivo para popular o banco.</p>
+<pre><code class="language-bash">php artisan make:seeder NomeSeeder
+</code></pre>
+<p><strong>22. Executar seeder específico</strong><br>
+Roda apenas o seeder indicado.</p>
+<pre><code class="language-bash">php artisan db:seed --class=NomeSeeder
+</code></pre>
+<p><strong>23. Criar um controller</strong><br>
+Gera um controller para sua aplicação.</p>
+<pre><code class="language-bash">php artisan make:controller NomeController
+</code></pre>
+<p><strong>24. Reverter última migration</strong><br>
+Desfaz a última alteração no banco.</p>
+<pre><code class="language-bash">php artisan migrate:rollback
+</code></pre>
+<p><strong>25. Criar arquivo .env a partir do exemplo</strong><br>
+Copia o arquivo de ambiente padrão.</p>
+<pre><code class="language-bash">cp .env.example .env
+</code></pre>
+
+    </main>
+    <footer class="mt-5 text-center text-muted">
+      <p>Feito com <a href="https://www.11ty.dev/">Eleventy</a></p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const defaultPresets = {
+        "Marrom Pastel": { bg: 'rgb(239 231 227 / 1)', text: 'rgb(39 25 18 / 1)', primary: 'rgb(169 109 92 / 1)' }
+      };
+
+      function loadUserPresets() {
+        try { return JSON.parse(localStorage.getItem('userPresets') || '[]') } catch(e){ return [] }
+      }
+
+      function saveUserPresets(p){ localStorage.setItem('userPresets', JSON.stringify(p || [])) }
+
+      function getMergedPresets(){
+        const user = loadUserPresets() || [];
+        const userObjs = user.map(u => ({ [u.name]: { bg: u.bg, text: u.text, primary: u.primary } }));
+        return Object.assign({}, defaultPresets, ...userObjs);
+      }
+
+      function refreshPresetList(){
+        const select = document.getElementById('presetSelect');
+        if(!select) return;
+        const merged = getMergedPresets();
+        select.innerHTML = Object.keys(merged).map(k => `<option>${k}</option>`).join('');
+      }
+
+      function applyFromInputs(){
+        const bg = document.getElementById('siteBg').value;
+        const text = document.getElementById('siteText').value;
+        const primary = document.getElementById('sitePrimary').value;
+        document.documentElement.style.setProperty('--site-bg', bg);
+        document.documentElement.style.setProperty('--site-text', text);
+        document.documentElement.style.setProperty('--site-primary', primary);
+      }
+
+      refreshPresetList();
+      const applyBtn = document.getElementById('applyPreset');
+      const saveBtn = document.getElementById('savePreset');
+      const deleteBtn = document.getElementById('deletePreset');
+      const resetBtn = document.getElementById('resetPreset');
+
+      if(applyBtn) applyBtn.addEventListener('click', ()=>{
+        const sel = document.getElementById('presetSelect');
+        const name = sel && sel.value;
+        const merged = getMergedPresets();
+        let p = merged[name];
+        if(!p){
+          const key = Object.keys(merged).find(k => k.toLowerCase() === (name || '').toLowerCase());
+          if(key) p = merged[key];
+        }
+        if(!name || !p){ alert('Preset not found'); return }
+        document.getElementById('siteBg').value = p.bg;
+        document.getElementById('siteText').value = p.text;
+        document.getElementById('sitePrimary').value = p.primary;
+        applyFromInputs();
+      });
+
+      if(saveBtn) saveBtn.addEventListener('click', ()=>{
+        const name = prompt('Nome do preset:');
+        if(!name) return;
+        const user = loadUserPresets();
+        user.push({ name, bg: document.getElementById('siteBg').value, text: document.getElementById('siteText').value, primary: document.getElementById('sitePrimary').value });
+        saveUserPresets(user);
+        refreshPresetList();
+      });
+
+      if(deleteBtn) deleteBtn.addEventListener('click', ()=>{
+        const sel = document.getElementById('presetSelect');
+        const name = sel && sel.value;
+        if(!name) return;
+        let user = loadUserPresets();
+        user = user.filter(u => u.name !== name);
+        saveUserPresets(user);
+        refreshPresetList();
+      });
+
+      if(resetBtn) resetBtn.addEventListener('click', ()=>{
+        localStorage.removeItem('userPresets');
+        refreshPresetList();
+      });
+
+      const styles = getComputedStyle(document.documentElement);
+      const initBg = styles.getPropertyValue('--site-bg') || 'rgb(255 255 255 / 1)';
+      const initText = styles.getPropertyValue('--site-text') || 'rgb(0 0 0 / 1)';
+      const initPrimary = styles.getPropertyValue('--site-primary') || 'rgb(0 123 255 / 1)';
+      document.getElementById('siteBg').value = initBg.trim();
+      document.getElementById('siteText').value = initText.trim();
+      document.getElementById('sitePrimary').value = initPrimary.trim();
+    });
+  </script>
+</body>
+</html>
