@@ -34,20 +34,44 @@ module.exports = function (eleventyConfig) {
         // Very small sanitizer: preserve code block text, strip markdown and html
         function stripMarkdownAndHtml(text) {
             if (!text) return '';
-            let t = text;
-            // Keep code fence contents (```lang\n...```) by replacing with the inner text
-            t = t.replace(/```[a-zA-Z0-9\-]*\n([\s\S]*?)```/g, function(_, code) { return ' ' + code + ' '; });
+
+            const codeBlocks = new Map();
+            let i = 0;
+            let tempContent = text;
+
+            // 1. Capture markdown code blocks (```...```)
+            tempContent = tempContent.replace(/```[\s\S]*?```/g, (match) => {
+                const placeholder = `CODEBLOCKPLACEHOLDER${i++}`;
+                codeBlocks.set(placeholder, match);
+                return placeholder;
+            });
+
+            // 2. Capture HTML <pre>...</pre> blocks
+            tempContent = tempContent.replace(/<pre[\s\S]*?<\/pre>/g, (match) => {
+                const placeholder = `CODEBLOCKPLACEHOLDER${i++}`;
+                codeBlocks.set(placeholder, match);
+                return placeholder;
+            });
+
+            // Now, perform the original stripping on the tempContent
+            let strippedContent = tempContent;
             // Inline code: `code` -> code
-            t = t.replace(/`([^`]*)`/g, '$1');
+            strippedContent = strippedContent.replace(/`([^`]*)`/g, '$1');
             // Remove HTML tags but keep inner text
-            t = t.replace(/<[^>]*>/g, ' ');
+            strippedContent = strippedContent.replace(/<[^>]*>/g, ' ');
             // Images and links: keep alt/text
-            t = t.replace(/!\[([^\]]*)\]\([^\)]*\)/g, '$1');
-            t = t.replace(/\[([^\]]*)\]\([^\)]*\)/g, '$1');
+            strippedContent = strippedContent.replace(/!\[([^\]]*)\]\([^\)]*\)/g, '$1');
+            strippedContent = strippedContent.replace(/\[([^\]]*)\]\([^\)]*\)/g, '$1');
             // Remove common markdown markers and collapse whitespace
-            t = t.replace(/[\*#>_~\-=]{1,}/g, ' ');
-            t = t.replace(/\s+/g, ' ').trim();
-            return t;
+            strippedContent = strippedContent.replace(/[\*#>_~\-=]{1,}/g, ' ');
+            strippedContent = strippedContent.replace(/\s+/g, ' ').trim();
+
+            // 3. Restore the code blocks
+            for (const [placeholder, codeBlock] of codeBlocks.entries()) {
+                strippedContent = strippedContent.replace(placeholder, codeBlock);
+            }
+
+            return strippedContent;
         }
 
         // Make a short snippet that prefers whole sentences and truncates gracefully
